@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { fetchNote as requestNote, saveNote } from './api';
-import jsPDF from 'jspdf';
 import {
     FiSave,
     FiCopy,
@@ -23,7 +22,6 @@ const Note = () => {
     const [updateStatus, setUpdateStatus] = useState(true);
     const [isAutoSave, setIsAutoSave] = useState(true);
     const [isLoading, setIsLoading] = useState(true);
-    const [lastSaved, setLastSaved] = useState(null);
     const [showShortcuts, setShowShortcuts] = useState(false);
     const [showEditorMenu, setShowEditorMenu] = useState(false);
     const [isDarkTheme, setIsDarkTheme] = useState(true);
@@ -37,7 +35,6 @@ const Note = () => {
     const saveAgainRef = useRef(false);
     const queuedManualSaveRef = useRef(false);
     const saveHandlerRef = useRef(null);
-    const wordCount = description.trim() ? description.trim().split(/\s+/).length : 0;
     const lineNumbers = description.split('\n').map((_, index) => index + 1);
 
     const fetchNote = useCallback(async () => {
@@ -50,7 +47,6 @@ const Note = () => {
                 savedDescriptionRef.current = content;
                 setDescription(content);
                 setUpdateStatus(true);
-                setLastSaved(new Date());
             }
         } catch (error) {
             if (error.response?.status === 404) {
@@ -58,11 +54,10 @@ const Note = () => {
                 savedDescriptionRef.current = null;
                 setDescription('');
                 setUpdateStatus(false);
-                setLastSaved(null);
-                toast('New note ready', { icon: '✨' });
+                toast('New note');
             } else {
                 console.error('Error fetching note:', error);
-                toast.error('Failed to load note');
+                toast.error('Load failed');
             }
         } finally {
             setIsLoading(false);
@@ -98,14 +93,13 @@ const Note = () => {
         try {
             await saveNote(title, content);
             savedDescriptionRef.current = content;
-            setLastSaved(new Date());
             if (latestDescriptionRef.current === content) {
                 setUpdateStatus(true);
-                if (isManual) toast.success('Saved successfully!');
+                if (isManual) toast.success('Saved');
             }
         } catch (error) {
             console.error('Error saving data:', error);
-            toast.error('Failed to save');
+            toast.error('Save failed');
         } finally {
             saveInProgressRef.current = false;
             const shouldSaveAgain = saveAgainRef.current;
@@ -137,15 +131,13 @@ const Note = () => {
         const nextAutoSave = !isAutoSave;
         isAutoSaveRef.current = nextAutoSave;
         setIsAutoSave(nextAutoSave);
-        toast(isAutoSave ? 'Auto-save disabled. Save manually.' : 'Auto-save enabled!', {
-            icon: isAutoSave ? '⚠️' : '✅',
-        });
+        toast(isAutoSave ? 'Auto-save off' : 'Auto-save on');
     };
 
     const handleCopy = useCallback(() => {
         if (description.trim()) {
             navigator.clipboard.writeText(description);
-            toast.success('Copied to clipboard!');
+            toast.success('Copied');
         } else {
             toast.error('Nothing to copy');
         }
@@ -161,7 +153,7 @@ const Note = () => {
         link.href = URL.createObjectURL(blob);
         link.download = `${title}.txt`;
         link.click();
-        toast.success('TXT file downloaded!');
+        toast.success('TXT downloaded');
     };
 
     const formatDateTime = (date) => {
@@ -180,54 +172,60 @@ const Note = () => {
         };
     };
 
-    const handleExportPdf = () => {
+    const handleExportPdf = async () => {
         if (!description.trim()) {
             toast.error('Nothing to export');
             return;
         }
-        const pdf = new jsPDF({
-            orientation: 'portrait',
-            unit: 'mm',
-            format: 'a4',
-            putOnlyUsedFonts: true,
-        });
+        try {
+            const { default: jsPDF } = await import('jspdf');
+            const pdf = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4',
+                putOnlyUsedFonts: true,
+            });
 
-        pdf.setFontSize(18);
-        pdf.text(title, 10, 10);
+            pdf.setFontSize(18);
+            pdf.text(title, 10, 10);
 
-        pdf.setFontSize(12);
-        const pageHeight = pdf.internal.pageSize.height;
-        const margin = 5;
-        const textLines = pdf.splitTextToSize(description, pdf.internal.pageSize.width - margin * 2);
+            pdf.setFontSize(12);
+            const pageHeight = pdf.internal.pageSize.height;
+            const margin = 5;
+            const textLines = pdf.splitTextToSize(description, pdf.internal.pageSize.width - margin * 2);
 
-        let y = 20;
-        for (let i = 0; i < textLines.length; i++) {
-            if (y + 10 > pageHeight - margin - 60) {
-                pdf.addPage();
-                y = 10;
+            let y = 20;
+            for (let i = 0; i < textLines.length; i++) {
+                if (y + 10 > pageHeight - margin - 60) {
+                    pdf.addPage();
+                    y = 10;
+                }
+                pdf.text(textLines[i], margin, y);
+                y += 10;
             }
-            pdf.text(textLines[i], margin, y);
-            y += 10;
+
+            const { formattedDate, formattedTime } = formatDateTime(new Date());
+            const footerY = pageHeight - margin - 10;
+            const footerText2 = `URL: ${window.location.href}`;
+            const createdByText = 'Thank you for using txt-keep :) ';
+            const footerText1 = `Exported on: ${formattedDate} ${formattedTime}`;
+            const footerWidth = Math.max(
+                pdf.getTextWidth(footerText1),
+                pdf.getTextWidth(footerText2),
+                pdf.getTextWidth(createdByText),
+            );
+            const footerX = pdf.internal.pageSize.width - footerWidth - margin;
+
+            pdf.setFontSize(10);
+            pdf.text(createdByText, footerX, footerY + 10);
+            pdf.text(footerText1, footerX, footerY);
+            pdf.text(footerText2, footerX, footerY + 5);
+            pdf.save(`${title}.pdf`);
+            toast.success('PDF downloaded');
+        } catch (error) {
+            console.error('Error exporting PDF:', error);
+            toast.error('PDF export failed');
         }
-
-        const { formattedDate, formattedTime } = formatDateTime(new Date());
-        const footerY = pageHeight - margin - 10;
-        const footerText2 = `URL: ${window.location.href}`;
-        const createdByText = 'Thank you for using txt-keep :) ';
-        const footerText1 = `Exported on: ${formattedDate} ${formattedTime}`;
-        const footerWidth = Math.max(
-            pdf.getTextWidth(footerText1),
-            pdf.getTextWidth(footerText2),
-            pdf.getTextWidth(createdByText),
-        );
-        const footerX = pdf.internal.pageSize.width - footerWidth - margin;
-
-        pdf.setFontSize(10);
-        pdf.text(createdByText, footerX, footerY + 10);
-        pdf.text(footerText1, footerX, footerY);
-        pdf.text(footerText2, footerX, footerY + 5);
-        pdf.save(`${title}.pdf`);
-        toast.success('PDF file downloaded!');
     };
 
     const handleShare = async () => {
@@ -242,20 +240,19 @@ const Note = () => {
                     text: description,
                     url: window.location.href,
                 });
-                toast.success('Shared successfully!');
+                toast.success('Shared');
             } catch (error) {
                 console.error('Error sharing:', error);
-                toast.error('Sharing failed.');
+                toast.error('Share failed');
             }
         } else {
             navigator.clipboard.writeText(window.location.href);
-            toast.success('URL copied to clipboard!');
+            toast.success('Link copied');
         }
     };
 
     const handleSelectAll = useCallback(() => {
         textareaRef.current?.select();
-        toast.success('All text selected');
     }, []);
 
     useEffect(() => {
@@ -290,14 +287,6 @@ const Note = () => {
         document.addEventListener('keydown', handleKeyDown);
         return () => document.removeEventListener('keydown', handleKeyDown);
     }, [handleSave, handleCopy, handleSelectAll]);
-
-    const formatLastSaved = (date) => {
-        if (!date) return 'Never';
-        const diff = new Date() - date;
-        const minutes = Math.floor(diff / 60000);
-        const seconds = Math.floor((diff % 60000) / 1000);
-        return minutes > 0 ? `${minutes}m ${seconds}s ago` : `${seconds}s ago`;
-    };
 
     return (
         <div className={`note-page editor-page${isDarkTheme ? ' is-dark' : ''}`}>
@@ -335,11 +324,6 @@ const Note = () => {
                 </div>
                 {showEditorMenu && (
                     <div className="editor-menu">
-                        <div className="editor-menu-status">
-                            <span className={`status-indicator${updateStatus ? '' : ' is-unsaved'}`} />
-                            <span>{updateStatus ? 'Saved' : 'Unsaved changes'}</span>
-                            {lastSaved && <span className="editor-save-time">{formatLastSaved(lastSaved)}</span>}
-                        </div>
                         {!isAutoSave && (
                             <button className="editor-menu-item" onClick={() => handleSave(true)} disabled={updateStatus}>
                                 <FiSave aria-hidden="true" /> Save
@@ -364,7 +348,6 @@ const Note = () => {
                             <input type="checkbox" checked={isAutoSave} onChange={handleToggleAutoSave} />
                             Auto-save
                         </label>
-                        <div className="editor-menu-stats">{wordCount} words · {description.length} characters</div>
                     </div>
                 )}
             </header>
@@ -419,14 +402,28 @@ const Note = () => {
                 position="bottom-center"
                 toastOptions={{
                     style: {
-                        background: '#171717',
+                        background: 'rgba(24, 24, 25, 0.92)',
                         color: '#fff',
-                        border: '1px solid #333',
-                        borderRadius: '6px',
-                        fontSize: '13px',
-                        boxShadow: '0 8px 24px rgb(0 0 0 / 12%)',
+                        border: '1px solid rgba(255, 255, 255, 0.12)',
+                        borderRadius: '8px',
+                        padding: '9px 12px',
+                        fontSize: '12px',
+                        boxShadow: '0 4px 16px rgb(0 0 0 / 16%)',
+                        backdropFilter: 'blur(16px)',
                     },
-                    duration: 3000,
+                    duration: 2200,
+                    success: {
+                        iconTheme: {
+                            primary: '#c4c4c4',
+                            secondary: '#181819',
+                        },
+                    },
+                    error: {
+                        iconTheme: {
+                            primary: '#c4c4c4',
+                            secondary: '#181819',
+                        },
+                    },
                 }}
             />
 

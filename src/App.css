@@ -5,6 +5,15 @@
   color: #171717;
 }
 
+.route-loading {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  background: #090a0b;
+  color: #8a8c90;
+  font-size: 12px;
+}
+
 .welcome-page {
   display: flex;
   flex-direction: column;
@@ -335,17 +344,6 @@
   color: #737373;
   font-size: 12px;
   white-space: nowrap;
-}
-
-.status-indicator {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #a3a3a3;
-}
-
-.status-indicator.is-unsaved {
-  background: #171717;
 }
 
 .note-tool,
@@ -728,21 +726,6 @@
   backdrop-filter: blur(24px) saturate(120%);
 }
 
-.editor-menu-status {
-  display: flex;
-  min-height: 32px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 8px;
-  color: #a3a5a9;
-  font-size: 11px;
-}
-
-.editor-save-time {
-  margin-left: auto;
-  color: #707277;
-}
-
 .editor-menu-item {
   display: flex;
   width: 100%;
@@ -783,12 +766,6 @@
 
 .editor-auto-save input {
   accent-color: #f0f0f0;
-}
-
-.editor-menu-stats {
-  padding: 7px 8px 4px;
-  color: #74767b;
-  font-size: 10px;
 }
 
 .editor-workspace {
@@ -933,7 +910,6 @@
   backdrop-filter: blur(24px) saturate(120%);
 }
 
-.editor-page:not(.is-dark) .editor-menu-status,
 .editor-page:not(.is-dark) .editor-menu-item,
 .editor-page:not(.is-dark) .editor-auto-save {
   color: #444;
@@ -943,8 +919,7 @@
   background: #f2f2f2;
 }
 
-.editor-page:not(.is-dark) .editor-auto-save,
-.editor-page:not(.is-dark) .editor-menu-stats {
+.editor-page:not(.is-dark) .editor-auto-save {
   border-color: #e8e8e8;
 }
 
