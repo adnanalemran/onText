@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, useRef } from 'react';
-import axios from 'axios';
 import { useParams } from 'react-router-dom';
+import { fetchNote as requestNote, saveNote } from './api';
 import jsPDF from 'jspdf';
 import {
     FiSave,
@@ -30,20 +30,32 @@ const Note = () => {
     const textareaRef = useRef(null);
     const gutterRef = useRef(null);
     const lastFetchedTitleRef = useRef(null);
+    const latestDescriptionRef = useRef('');
+    const savedDescriptionRef = useRef(null);
+    const isAutoSaveRef = useRef(true);
+    const saveInProgressRef = useRef(false);
+    const saveAgainRef = useRef(false);
+    const queuedManualSaveRef = useRef(false);
+    const saveHandlerRef = useRef(null);
     const wordCount = description.trim() ? description.trim().split(/\s+/).length : 0;
     const lineNumbers = description.split('\n').map((_, index) => index + 1);
 
     const fetchNote = useCallback(async () => {
         setIsLoading(true);
         try {
-            const response = await axios.get(`https://textapp-eight.vercel.app/note/${title}`);
-            if (response.data) {
-                setDescription(response.data.description);
+            const note = await requestNote(title);
+            if (note) {
+                const content = note.description ?? '';
+                latestDescriptionRef.current = content;
+                savedDescriptionRef.current = content;
+                setDescription(content);
                 setUpdateStatus(true);
                 setLastSaved(new Date());
             }
         } catch (error) {
             if (error.response?.status === 404) {
+                latestDescriptionRef.current = '';
+                savedDescriptionRef.current = null;
                 setDescription('');
                 setUpdateStatus(false);
                 setLastSaved(null);
@@ -64,40 +76,67 @@ const Note = () => {
     }, [fetchNote, title]);
 
     const handleChange = (event) => {
+        latestDescriptionRef.current = event.target.value;
         setDescription(event.target.value);
         setUpdateStatus(false);
     };
 
     const handleSave = useCallback(async (isManual = false) => {
+        if (saveInProgressRef.current) {
+            saveAgainRef.current = true;
+            queuedManualSaveRef.current ||= isManual;
+            return;
+        }
+
+        const content = latestDescriptionRef.current;
+        if (content === savedDescriptionRef.current) {
+            setUpdateStatus(true);
+            return;
+        }
+
+        saveInProgressRef.current = true;
         try {
-            const response = await axios.post('https://textapp-eight.vercel.app/note', {
-                title,
-                description,
-            });
-            if (response.status === 201 || response.status === 200) {
+            await saveNote(title, content);
+            savedDescriptionRef.current = content;
+            setLastSaved(new Date());
+            if (latestDescriptionRef.current === content) {
                 setUpdateStatus(true);
-                setLastSaved(new Date());
-                if (isManual) {
-                    toast.success('Saved successfully!');
-                }
+                if (isManual) toast.success('Saved successfully!');
             }
         } catch (error) {
             console.error('Error saving data:', error);
             toast.error('Failed to save');
+        } finally {
+            saveInProgressRef.current = false;
+            const shouldSaveAgain = saveAgainRef.current;
+            const shouldSaveManually = queuedManualSaveRef.current;
+            saveAgainRef.current = false;
+            queuedManualSaveRef.current = false;
+
+            if (
+                shouldSaveAgain &&
+                latestDescriptionRef.current !== savedDescriptionRef.current &&
+                (isAutoSaveRef.current || shouldSaveManually)
+            ) {
+                saveHandlerRef.current?.(shouldSaveManually);
+            }
         }
-    }, [title, description]);
+    }, [title]);
+    saveHandlerRef.current = handleSave;
 
     useEffect(() => {
-        if (isAutoSave && !updateStatus) {
-            const autoSaveInterval = setTimeout(async () => {
+        if (isAutoSave && !isLoading && !updateStatus) {
+            const autoSaveTimeout = setTimeout(async () => {
                 await handleSave();
             }, 1000);
-            return () => clearTimeout(autoSaveInterval);
+            return () => clearTimeout(autoSaveTimeout);
         }
-    }, [description, isAutoSave, updateStatus, handleSave]);
+    }, [description, isAutoSave, isLoading, updateStatus, handleSave]);
 
     const handleToggleAutoSave = () => {
-        setIsAutoSave(!isAutoSave);
+        const nextAutoSave = !isAutoSave;
+        isAutoSaveRef.current = nextAutoSave;
+        setIsAutoSave(nextAutoSave);
         toast(isAutoSave ? 'Auto-save disabled. Save manually.' : 'Auto-save enabled!', {
             icon: isAutoSave ? '⚠️' : '✅',
         });
