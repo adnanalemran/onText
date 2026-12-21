@@ -1,377 +1,54 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
-
-/* Reset and base styles */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-  font-size: 16px;
-}
-
-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
-  line-height: 1.6;
-  color: #ffffff;
-  background: #0f0f23;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Code font for monospace text */
-code, pre {
-  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', monospace;
-  font-size: 0.92em;
-}
-
-pre {
-  font-size: 0.9em;
-}
-
-/* Tailwind imports */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Apple/macOS-inspired Design System */
-@layer base {
-  body {
-    font-feature-settings: "rlig" 1, "calt" 1;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-  }
-
-  /* Enhanced Typography */
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-semibold tracking-tight;
-    letter-spacing: -0.025em;
-  }
-
-  /* Smooth Scrolling */
-  html {
-    scroll-behavior: smooth;
-  }
-
-  /* Selection Styling */
-  ::selection {
-    @apply bg-blue-500/20 text-blue-900 dark:text-blue-100;
-  }
-
-  ::-moz-selection {
-    @apply bg-blue-500/20 text-blue-900 dark:text-blue-100;
-  }
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #171717;
+  background: #fff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
 }
 
-@layer components {
-  /* Glassmorphism Components */
-  .glass {
-    @apply bg-white/60 dark:bg-slate-800/60 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50;
-  }
-
-  .glass-light {
-    @apply bg-white/40 dark:bg-slate-800/40 backdrop-blur-lg border border-slate-200/30 dark:border-slate-700/30;
-  }
-
-  /* Button Components */
-  .btn-primary {
-    @apply inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-br from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-medium shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300;
-  }
-
-  .btn-secondary {
-    @apply inline-flex items-center gap-2 px-4 py-2 bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm border border-slate-200/50 dark:border-slate-700/50 text-slate-700 dark:text-slate-300 rounded-xl font-medium shadow-sm hover:shadow-md hover:bg-white/80 dark:hover:bg-slate-700/60 transition-all duration-300;
-  }
-
-  /* Card Components */
-  .card {
-    @apply bg-white/60 dark:bg-slate-800/60 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 rounded-2xl shadow-xl;
-  }
-
-  .card-light {
-    @apply bg-white/40 dark:bg-slate-800/40 backdrop-blur-lg border border-slate-200/30 dark:border-slate-700/30 rounded-xl shadow-lg;
-  }
-
-  /* Input Components */
-  .input {
-    @apply w-full px-4 py-3 bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm border border-slate-200/50 dark:border-slate-700/50 rounded-xl text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all duration-300;
-  }
-
-  /* Badge Components */
-  .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
-  }
-
-  .badge-primary {
-    @apply bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200;
-  }
-
-  .badge-success {
-    @apply bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200;
-  }
-
-  .badge-warning {
-    @apply bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200;
-  }
-
-  /* Loading Spinner */
-  .spinner {
-    @apply w-8 h-8 border-2 border-slate-200 dark:border-slate-700 border-t-blue-600 dark:border-t-blue-400 rounded-full animate-spin;
-  }
-
-  /* Gradient Text */
-  .gradient-text {
-    @apply text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400;
-  }
-
-  /* Subtle Animations */
-  .hover-lift {
-    @apply transform hover:scale-105 transition-transform duration-300;
-  }
-
-  .hover-glow {
-    @apply hover:shadow-lg hover:shadow-blue-500/25 transition-shadow duration-300;
-  }
-
-  /* Focus States */
-  .focus-ring {
-    @apply focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-slate-900;
-  }
+* {
+  box-sizing: border-box;
 }
 
-@layer utilities {
-  /* Custom Utilities */
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  .backdrop-blur-2xl {
-    backdrop-filter: blur(40px);
-  }
-
-  /* Custom Shadows */
-  .shadow-soft {
-    box-shadow: 0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04);
-  }
-
-  .shadow-soft-dark {
-    box-shadow: 0 2px 15px -3px rgba(0, 0, 0, 0.3), 0 10px 20px -2px rgba(0, 0, 0, 0.2);
-  }
-
-  /* Gradient Backgrounds */
-  .bg-gradient-apple {
-    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
-  }
-
-  .dark .bg-gradient-apple {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
-  }
-
-  /* Glass Effect Scrollbar */
-  .scrollbar-theme {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
-  }
-
-  .scrollbar-theme::-webkit-scrollbar {
-    width: 8px;
-  }
-
-  .scrollbar-theme::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 4px;
-    margin: 4px 0;
-    backdrop-filter: blur(10px);
-  }
-
-  .scrollbar-theme::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.4);
-    border-radius: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(10px);
-    transition: all 0.2s ease;
-  }
-
-  .scrollbar-theme::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    transform: scaleX(1.1);
-  }
-
-  .scrollbar-theme::-webkit-scrollbar-thumb:active {
-    background: rgba(255, 255, 255, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-  }
-
-  /* Dark mode glass scrollbar */
-  .dark .scrollbar-theme {
-    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
-  }
-
-  .dark .scrollbar-theme::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(10px);
-  }
-
-  .dark .scrollbar-theme::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.25);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-  }
-
-  .dark .scrollbar-theme::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-  }
-
-  .dark .scrollbar-theme::-webkit-scrollbar-thumb:active {
-    background: rgba(255, 255, 255, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-  }
-
-  /* Minimal glass scrollbar */
-  .scrollbar-minimal {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
-  }
-
-  .scrollbar-minimal::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .scrollbar-minimal::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .scrollbar-minimal::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.3);
-    border-radius: 3px;
-    backdrop-filter: blur(5px);
-    transition: all 0.2s ease;
-  }
-
-  .scrollbar-minimal::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.5);
-  }
-
-  .dark .scrollbar-minimal {
-    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
-  }
-
-  .dark .scrollbar-minimal::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
-  }
-
-  .dark .scrollbar-minimal::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.35);
-  }
+html,
+body,
+#root {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
 }
 
-/* Monospace font size reduction */
-code, pre {
-  font-size: 0.875em;
+body {
+  min-height: 100vh;
 }
 
-/* Enhanced Focus States for Accessibility */
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
-  @apply outline-none ring-2 ring-blue-500/50 ring-offset-2 ring-offset-white dark:ring-offset-slate-900;
-}
-
-/* Smooth Transitions for All Interactive Elements */
 button,
 a,
-input,
-textarea,
-select {
-  @apply transition-all duration-200;
+textarea {
+  font: inherit;
 }
 
-/* Custom Animation Keyframes */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
 }
 
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+button:focus-visible,
+a:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 2px solid #171717;
+  outline-offset: 3px;
 }
 
-@keyframes fadeInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes fadeInRight {
-  from {
-    opacity: 0;
-    transform: translateX(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-/* Animation Classes */
-.animate-fade-in-up {
-  animation: fadeInUp 0.6s ease-out;
-}
-
-.animate-fade-in-down {
-  animation: fadeInDown 0.6s ease-out;
-}
-
-.animate-fade-in-left {
-  animation: fadeInLeft 0.6s ease-out;
-}
-
-.animate-fade-in-right {
-  animation: fadeInRight 0.6s ease-out;
-}
-
-/* Stagger Animation Delays */
-.animate-delay-100 {
-  animation-delay: 0.1s;
-}
-
-.animate-delay-200 {
-  animation-delay: 0.2s;
-}
-
-.animate-delay-300 {
-  animation-delay: 0.3s;
-}
-
-.animate-delay-400 {
-  animation-delay: 0.4s;
-}
-
-.animate-delay-500 {
-  animation-delay: 0.5s;
+::selection {
+  color: #fff;
+  background: #171717;
 }

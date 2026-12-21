@@ -26,7 +26,7 @@ const UserGuide = () => {
                         <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
                             <span className="text-white font-bold text-sm">T</span>
                         </div>
-                        <span className="text-xl font-semibold text-slate-800 dark:text-slate-200 tracking-tight">onText</span>
+                        <span className="text-xl font-semibold text-slate-800 dark:text-slate-200 tracking-tight">txt-keep</span>
                     </div>
                 </div>
                 <div className="text-sm text-slate-500 dark:text-slate-400 font-medium">
@@ -40,7 +40,7 @@ const UserGuide = () => {
                     {/* Hero Section */}
                     <div className="text-center space-y-4">
                         <h1 className="text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white leading-tight">
-                            How to Use <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">onText</span>
+                            How to Use <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">txt-keep</span>
                         </h1>
                         <p className="text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
                             Learn how to create, share, and manage your text documents with our simple and intuitive platform.
